@@ -1,0 +1,218 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/30/2026 11:27:53 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName=""
+  DTS:CreatorName=""
+  DTS:Description="Runs load, DWH update and export, and repeats them on an interval"
+  DTS:DTSID="{D1820256-F1D4-4C62-B412-74374304296E}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="MainPackage"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{122C9D61-EDD0-4679-8183-62C7727CD907}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[EmployeesDW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{7539139E-A823-4D26-BE5C-CA0B5DA9E18F}"
+      DTS:ObjectName="EmployeesDW">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">"Data Source="+@[$Project::ServerName]+";Initial Catalog="+@[$Project::DatabaseName]+";Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=EmployeesDW;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{601DD57C-6714-4772-90E8-7023FA9F0499}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="Run">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\Repeat every interval"
+      DTS:AssignExpression="@[User::Run] = @[User::Run] + 1"
+      DTS:CreationName="STOCK:FORLOOP"
+      DTS:Description="Runs MaxRuns times, IntervalSeconds apart"
+      DTS:DTSID="{91817CF8-5DF8-4EC3-8C47-33906B68936A}"
+      DTS:EvalExpression="@[User::Run] &lt; @[$Project::MaxRuns]"
+      DTS:ExecutableType="STOCK:FORLOOP"
+      DTS:InitExpression="@[User::Run] = 0"
+      DTS:LocaleID="-1"
+      DTS:MaxConcurrent="1"
+      DTS:ObjectName="Repeat every interval">
+      <DTS:Variables />
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package\Repeat every interval\Export to CSV"
+          DTS:CreationName="Microsoft.ExecutePackageTask"
+          DTS:Description="Tables to CSV files"
+          DTS:DTSID="{2B71D361-FEA7-4297-8519-123C5E8E20A0}"
+          DTS:ExecutableType="Microsoft.ExecutePackageTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Export to CSV"
+          DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <ExecutePackageTask>
+              <UseProjectReference>True</UseProjectReference>
+              <PackageName>03_ExportToCsv.dtsx</PackageName>
+            </ExecutePackageTask>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Repeat every interval\Load employees"
+          DTS:CreationName="Microsoft.ExecutePackageTask"
+          DTS:Description="CSV files to Employees"
+          DTS:DTSID="{C29AFC98-15B5-485B-A492-EF43DE7C71C9}"
+          DTS:ExecutableType="Microsoft.ExecutePackageTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Load employees"
+          DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <ExecutePackageTask>
+              <UseProjectReference>True</UseProjectReference>
+              <PackageName>01_LoadEmployees.dtsx</PackageName>
+            </ExecutePackageTask>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Repeat every interval\Update DWH"
+          DTS:CreationName="Microsoft.ExecutePackageTask"
+          DTS:Description="Change log, SCD Type 2 and KPI"
+          DTS:DTSID="{CC10491A-AACE-4F58-AE52-A06AB9CD8E53}"
+          DTS:ExecutableType="Microsoft.ExecutePackageTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Update DWH"
+          DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <ExecutePackageTask>
+              <UseProjectReference>True</UseProjectReference>
+              <PackageName>02_UpdateDWH.dtsx</PackageName>
+            </ExecutePackageTask>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Repeat every interval\Wait for next run"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:Description="Skipped after the last run"
+          DTS:DTSID="{5910508D-2D67-4044-BA06-FE353DA0D373}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Wait for next run"
+          DTS:ThreadHint="0">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"DECLARE @d DATETIME = DATEADD(SECOND, " + (DT_WSTR,10)@[$Project::IntervalSeconds] + ", 0); WAITFOR DELAY @d;"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{7539139E-A823-4D26-BE5C-CA0B5DA9E18F}"
+              SQLTask:SqlStatementSource="DECLARE @d DATETIME = DATEADD(SECOND, 60, 0); WAITFOR DELAY @d;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Repeat every interval.PrecedenceConstraints[{0AE3C76D-A6FD-4D47-8EF8-1762B550EF29\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{0AE3C76D-A6FD-4D47-8EF8-1762B550EF29}"
+          DTS:From="Package\Repeat every interval\Update DWH"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{0AE3C76D-A6FD-4D47-8EF8-1762B550EF29}"
+          DTS:To="Package\Repeat every interval\Export to CSV" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Repeat every interval.PrecedenceConstraints[{715CB993-6F43-41BA-9D4D-DB113BC56A54\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{715CB993-6F43-41BA-9D4D-DB113BC56A54}"
+          DTS:EvalOp="3"
+          DTS:Expression="@[User::Run] &lt; @[$Project::MaxRuns] - 1"
+          DTS:From="Package\Repeat every interval\Export to CSV"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{715CB993-6F43-41BA-9D4D-DB113BC56A54}"
+          DTS:To="Package\Repeat every interval\Wait for next run" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Repeat every interval.PrecedenceConstraints[{BE3FC79F-696D-40BE-B64E-61183F501EBE\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{BE3FC79F-696D-40BE-B64E-61183F501EBE}"
+          DTS:From="Package\Repeat every interval\Load employees"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{BE3FC79F-696D-40BE-B64E-61183F501EBE}"
+          DTS:To="Package\Repeat every interval\Update DWH" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{503645FC-EDD9-4775-A4A5-D85214244865}"
+      DTS:EventID="0"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{8869A3F2-FDAA-461F-96C2-CE0C8F576868}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\Log error"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:Description="Errors raised by MainPackage itself, such as a child package that fails validation. Errors already logged by the child are skipped"
+          DTS:DTSID="{A18E2285-AA62-461D-986E-C5AAC24D2437}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Log error">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{7539139E-A823-4D26-BE5C-CA0B5DA9E18F}"
+              SQLTask:SqlStatementSource="DECLARE @p VARCHAR(255) = ?, @t VARCHAR(255) = ?, @m VARCHAR(8000) = ?; INSERT INTO dbo.Errors (PackageName, TaskName, Error_Message, Error_Time) SELECT @p, @t, @m, GETDATE() WHERE NOT EXISTS (SELECT 1 FROM dbo.Errors WHERE TaskName = @t AND Error_Message = @m AND Error_Time &gt; DATEADD(SECOND, -10, GETDATE()))" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="0"
+                SQLTask:DtsVariableName="System::PackageName"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="1"
+                SQLTask:DtsVariableName="System::SourceName"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="2"
+                SQLTask:DtsVariableName="System::ErrorDescription"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+            </SQLTask:SqlTaskData>
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>
