@@ -13,6 +13,15 @@ flowchart LR
     C --> G[SourceData.csv]
 ```
 
+## ETL techniques
+
+| Technique | How it is used |
+|---|---|
+| Metadata validation | The header of each file is compared with the columns of the target table |
+| Dynamic extraction | A Foreach Loop handles any number of files with one flat file connection |
+| Conditional routing | Precedence constraints send each file to the load or to the `Wrong` folder |
+| Audit | A Row Count transformation feeds the report of every run |
+
 ## Details
 
 - **Reference columns** are read from the metadata of the `SourceData` table, so there is no reference file to maintain. The comparison ignores letter case.
