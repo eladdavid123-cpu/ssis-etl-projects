@@ -1,0 +1,448 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:Description="Extracts the ZIP file of today and moves its files to the process folder"
+  DTS:ProtectionLevel="0"
+  DTS:CreationDate="12/24/2024 7:46:44 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:DTSID="{1363E205-A25F-40B9-B8C3-A7E3972C4FAC}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.5685.0"
+  DTS:LocaleID="8192"
+  DTS:ObjectName="02_UnzipAndMove"
+  DTS:PackageType="5"
+  DTS:VersionBuild="36"
+  DTS:VersionGUID="{399B81E5-34B2-4330-8CF7-D1F8A95DC87C}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[DailyStaging]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{C667CEE3-4B7C-42B2-9AE8-3142D14F4A4E}"
+      DTS:ObjectName="DailyStaging">
+      <DTS:PropertyExpression DTS:Name="ConnectionString">"Data Source="+@[$Project::ServerName]+";Initial Catalog="+@[$Project::DatabaseName]+";Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=DailyStaging;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[ProcessFolder]"
+      DTS:CreationName="FILE"
+      DTS:DTSID="{74E214DB-A47F-47A7-B9F2-5CA914E8D86C}"
+      DTS:ObjectName="ProcessFolder">
+      <DTS:PropertyExpression DTS:Name="ConnectionString">@[User::ProcessFolderPath]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:FileUsageType="2"
+          DTS:ConnectionString="C:\Staging\ProcessFolder" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:LogProviders>
+    <DTS:LogProvider
+      DTS:ConfigString="DailyStaging"
+      DTS:CreationName="Microsoft.LogProviderSQLServer"
+      DTS:Description="Writes log entries for events to a SQL Server database"
+      DTS:DTSID="{34B628BA-AC69-4990-A5BD-028AF9B45469}"
+      DTS:ObjectName="SSIS log provider for SQL Server">
+      <DTS:ObjectData>
+        <InnerObject />
+      </DTS:ObjectData>
+    </DTS:LogProvider>
+  </DTS:LogProviders>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{EA50B12D-54A5-41CE-933E-5E34F7F5DBBA}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::DataFolderSharingPath]+&quot;\\Company&quot;+ @[User::DatetimeFormat]+&quot;.txt&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="CompanyFilePath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20241225\Company20241225.txt</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{876BD78A-F460-414F-9C87-AEEADDCC533F}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::SharingFolderPath]+&quot;\\data&quot;+ @[User::DatetimeFormat]"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="DataFolderSharingPath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20241225</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{99646689-7179-43AF-8BEE-34EDD61CD762}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="(DT_WSTR,4) DATEPART(&quot;year&quot;,GETDATE()) &#xA;+ RIGHT(&quot;00&quot;+ (DT_WSTR,2) DATEPART(&quot;month&quot;,GETDATE()),2)&#xA;+ RIGHT(&quot;00&quot;+ (DT_WSTR,2) DATEPART(&quot;day&quot;,GETDATE()),2)"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="DatetimeFormat">
+      <DTS:VariableValue
+        DTS:DataType="8">20241225</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{96A31184-76EA-479E-8E44-741C122D0D55}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::DataFolderSharingPath]+&quot;\\Employee&quot;+ @[User::DatetimeFormat]+&quot;.csv&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="EmployeeFilePath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20241225\Employee20241225.csv</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{C13FA76E-CC6C-4058-93CD-B39B14C1B02B}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::DataFolderSharingPath]+&quot;\\Hotel&quot;+ @[User::DatetimeFormat]+&quot;.csv&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="HotelFilePath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20241225\Hotel20241225.csv</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{8DFBFBA3-305F-4627-AD2C-1E89817335A7}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[$Project::StagingFolder]+&quot;\\&quot;+@[$Project::ProcessFolderName]"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ProcessFolderPath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\ProcessFolder</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{F315B94D-0113-43DA-98D6-89D569741D76}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::DataFolderSharingPath]+&quot;\\Product&quot;+ @[User::DatetimeFormat]+&quot;.csv&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ProductFilePath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20241225\Product20241225.csv</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{515AD72E-BFEA-481C-A4ED-6AC3615E6DBE}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="(LEN(@[$Project::SharingFolderPath]) == 0 ? @[$Project::StagingFolder] + &quot;\\&quot; + @[$Project::SharingFolderName] : @[$Project::SharingFolderPath])"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="SharingFolderPath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{D56832A5-F0DB-45E5-83BA-5AC5DF5CA5B0}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::DataFolderSharingPath]+&quot;\\Supplier&quot;+ @[User::DatetimeFormat]+&quot;.csv&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="SupplierFilePath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20241225\Supplier20241225.csv</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{05580176-60E2-4C2F-B74E-B311057E811F}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[$Project::SevenZipPath]"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ZipExecutePath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Program Files\7-Zip\7z.exe</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{B3D16593-EE12-43C1-BE6E-3F709D53FB1F}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="&quot;data&quot;+ @[User::DatetimeFormat] +&quot;.zip&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ZipFileName">
+      <DTS:VariableValue
+        DTS:DataType="8">data20241225.zip</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{AA0B47FA-FCBA-46A0-93CA-22AC5C8AD244}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::SharingFolderPath]+ &quot;\\&quot;+@[User::ZipFileName]"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ZipFileSharingPath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20241225.zip</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:LoggingOptions
+    DTS:FilterKind="0"
+    DTS:LoggingMode="1">
+    <DTS:Property
+      DTS:DataType="8"
+      DTS:Name="EventFilter">1,7,OnError</DTS:Property>
+    <DTS:Property
+      DTS:EventName="OnError"
+      DTS:Name="ColumnFilter">
+      <DTS:Property
+        DTS:Name="Computer">-1</DTS:Property>
+      <DTS:Property
+        DTS:Name="Operator">-1</DTS:Property>
+      <DTS:Property
+        DTS:Name="SourceName">-1</DTS:Property>
+      <DTS:Property
+        DTS:Name="SourceID">-1</DTS:Property>
+      <DTS:Property
+        DTS:Name="ExecutionID">-1</DTS:Property>
+      <DTS:Property
+        DTS:Name="MessageText">-1</DTS:Property>
+      <DTS:Property
+        DTS:Name="DataBytes">-1</DTS:Property>
+    </DTS:Property>
+    <DTS:SelectedLogProviders>
+      <DTS:SelectedLogProvider
+        DTS:InstanceID="{34B628BA-AC69-4990-A5BD-028AF9B45469}" />
+    </DTS:SelectedLogProviders>
+  </DTS:LoggingOptions>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\Move company file"
+      DTS:CreationName="Microsoft.FileSystemTask"
+      DTS:Description="Moves the company file"
+      DTS:DTSID="{083b4bc7-c8cc-4c32-be3b-c8e502505620}"
+      DTS:ExecutableType="Microsoft.FileSystemTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Move company file"
+      DTS:TaskContact="File System Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <FileSystemData
+          TaskOperationType="MoveFile"
+          TaskOverwriteDestFile="True"
+          TaskSourcePath="User::CompanyFilePath"
+          TaskIsSourceVariable="True"
+          TaskDestinationPath="ProcessFolder" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Move employee file"
+      DTS:CreationName="Microsoft.FileSystemTask"
+      DTS:Description="Moves the employee file"
+      DTS:DTSID="{d59a5f26-07eb-44b1-960a-1469d046b417}"
+      DTS:ExecutableType="Microsoft.FileSystemTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Move employee file"
+      DTS:TaskContact="File System Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <FileSystemData
+          TaskOperationType="MoveFile"
+          TaskOverwriteDestFile="True"
+          TaskSourcePath="User::EmployeeFilePath"
+          TaskIsSourceVariable="True"
+          TaskDestinationPath="ProcessFolder" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Move hotel file"
+      DTS:CreationName="Microsoft.FileSystemTask"
+      DTS:Description="Moves the hotel file"
+      DTS:DTSID="{C6A8E912-4E88-4926-8B6F-03420F52BAC8}"
+      DTS:ExecutableType="Microsoft.FileSystemTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Move hotel file"
+      DTS:TaskContact="File System Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="2">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <FileSystemData
+          TaskOperationType="MoveFile"
+          TaskOverwriteDestFile="True"
+          TaskSourcePath="User::HotelFilePath"
+          TaskIsSourceVariable="True"
+          TaskDestinationPath="ProcessFolder" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Move product file"
+      DTS:CreationName="Microsoft.FileSystemTask"
+      DTS:Description="Moves the product file"
+      DTS:DTSID="{fdc32cae-a54c-475f-8c03-101c29c86a64}"
+      DTS:ExecutableType="Microsoft.FileSystemTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Move product file"
+      DTS:TaskContact="File System Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="3">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <FileSystemData
+          TaskOperationType="MoveFile"
+          TaskOverwriteDestFile="True"
+          TaskSourcePath="User::ProductFilePath"
+          TaskIsSourceVariable="True"
+          TaskDestinationPath="ProcessFolder" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Move supplier file"
+      DTS:CreationName="Microsoft.FileSystemTask"
+      DTS:Description="Moves the supplier file"
+      DTS:DTSID="{7bd05297-9ac3-4834-81b8-ff2150326638}"
+      DTS:ExecutableType="Microsoft.FileSystemTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Move supplier file"
+      DTS:TaskContact="File System Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="4">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <FileSystemData
+          TaskOperationType="MoveFile"
+          TaskOverwriteDestFile="True"
+          TaskSourcePath="User::SupplierFilePath"
+          TaskIsSourceVariable="True"
+          TaskDestinationPath="ProcessFolder" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Unzip File"
+      DTS:CreationName="Microsoft.ExecuteProcess"
+      DTS:DelayValidation="True"
+      DTS:Description="Unzips the data file"
+      DTS:DTSID="{E3040621-34D5-4843-90DD-E68274D0F0DF}"
+      DTS:ExecutableType="Microsoft.ExecuteProcess"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Unzip File"
+      DTS:TaskContact="Execute Process Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:LoggingOptions
+        DTS:FilterKind="0" />
+      <DTS:PropertyExpression
+        DTS:Name="Arguments">"x -y \""+ @[User::ZipFileSharingPath]+"\" \"-o"+  @[User::SharingFolderPath]+"\""</DTS:PropertyExpression>
+      <DTS:PropertyExpression
+        DTS:Name="Executable">@[User::ZipExecutePath]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <ExecuteProcessData
+          Executable="C:\Program Files\7-Zip\7z.exe"
+          Arguments="x C:\Staging\SharingFolder\data20241225.zip -oC:\Staging\SharingFolder" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint]"
+      DTS:CreationName=""
+      DTS:DTSID="{276EB62B-BA5C-4A17-9192-80B15813B69B}"
+      DTS:From="Package\Unzip File"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint"
+      DTS:To="Package\Move hotel file" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{952C5C18-72EF-4443-8AD8-203E102DDB4C}"
+      DTS:From="Package\Unzip File"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 1"
+      DTS:To="Package\Move product file" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{05CEAD83-8684-4F90-96F8-9F8B8811D98C}"
+      DTS:From="Package\Unzip File"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 2"
+      DTS:To="Package\Move supplier file" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 3]"
+      DTS:CreationName=""
+      DTS:DTSID="{6187DA1A-D537-4E51-9711-548C6DE87DA9}"
+      DTS:From="Package\Unzip File"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 3"
+      DTS:To="Package\Move company file" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Constraint 4]"
+      DTS:CreationName=""
+      DTS:DTSID="{36F1FFFF-FDC2-46BA-A55A-0CFEA68C0954}"
+      DTS:From="Package\Unzip File"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Constraint 4"
+      DTS:To="Package\Move employee file" />
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{9D62CED9-49CB-4036-BACC-C5919D7D98F7}"
+      DTS:EventID="0"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{998B160E-3474-4368-99BD-A5D63E770D15}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">0</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\add a new log"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:Description="adds a new error caught into the log table"
+          DTS:DTSID="{5D9C9547-A2FB-47CA-BB3F-F785CE2BBB17}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="add a new log"
+          DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{C667CEE3-4B7C-42B2-9AE8-3142D14F4A4E}"
+              SQLTask:SqlStatementSource="DECLARE @p NVARCHAR(255) = ?, @t NVARCHAR(255) = ?, @m NVARCHAR(4000) = ?; INSERT INTO dbo.Log (PackageName, TaskName, Message, ErrorTime) VALUES (@p, @t, REPLACE(REPLACE(@m, CHAR(13), ''), CHAR(10), ' '), GETDATE())" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="0"
+                SQLTask:DtsVariableName="System::PackageName"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="1"
+                SQLTask:DtsVariableName="System::SourceName"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="2"
+                SQLTask:DtsVariableName="System::ErrorDescription"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+            </SQLTask:SqlTaskData>
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+  
+</DTS:Executable>

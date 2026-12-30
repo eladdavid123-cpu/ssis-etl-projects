@@ -1,0 +1,5 @@
+LocationID	Company	City	State	Email
+1	ABC Pvt. Ltd.	Noida	UP	abc.pqr@gmail.com
+2	PQR Pvt. Ltd.	Dehradun	UK	pqr220@mycompany.com
+3	TTT Solutons Ltd.	Shimla	HP	info@tttsolutions.com
+4	AAA Solutons Ltd.	Bhopal	MP	info@aaasolutions.com

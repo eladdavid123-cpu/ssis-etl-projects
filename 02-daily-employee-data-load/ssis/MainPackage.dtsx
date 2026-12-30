@@ -1,0 +1,490 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/30/2026 11:35:31 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName=""
+  DTS:CreatorName=""
+  DTS:Description="Daily load: checks the ZIP file, loads it, archives it and always exports the error log"
+  DTS:DTSID="{D736F934-86F4-46A1-B564-F9B28A1BCA61}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.1000.6"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="MainPackage"
+  DTS:ProtectionLevel="0"
+  DTS:VersionGUID="{4E441B23-0738-4B52-9180-B85F1CD5ECF3}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[DailyStaging]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{3948533E-E7C9-493A-A70B-4C43D91EAED0}"
+      DTS:ObjectName="DailyStaging">
+      <DTS:PropertyExpression
+        DTS:Name="ConnectionString">"Data Source="+@[$Project::ServerName]+";Initial Catalog="+@[$Project::DatabaseName]+";Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=DailyStaging;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{ABDEBFCE-AACD-4F36-8EB1-FBE6E9547316}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[$Project::StagingFolder] + &quot;\\&quot; + @[$Project::ArchivedFolderName]"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ArchivedFolder">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\ArchivedFolder</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{1A23F591-12D0-461A-A19E-9CEB7C036CBE}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="CurrentZip">
+      <DTS:VariableValue
+        DTS:DataType="8"
+        xml:space="preserve"></DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{E80B89D2-BDAE-4A68-BCCE-D45A9E9012EE}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::SharingFolder] + &quot;\\&quot; + @[User::TodayName]"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ExtractedFolder">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20261230</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{756223F7-59D7-41B5-A1B0-7380806C5888}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="LEN(@[$Project::SharingFolderPath]) == 0 ? @[$Project::StagingFolder] + &quot;\\&quot; + @[$Project::SharingFolderName] : @[$Project::SharingFolderPath]"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="SharingFolder">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{52432871-3D5A-43BD-850D-DBFBCD21DC57}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="TodayFound">
+      <DTS:VariableValue
+        DTS:DataType="11">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{CD2EEFAB-D64F-4F5B-9366-BF85E00E8441}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="&quot;data&quot; + (DT_WSTR,4)YEAR(GETDATE()) + RIGHT(&quot;0&quot; + (DT_WSTR,2)MONTH(GETDATE()),2) + RIGHT(&quot;0&quot; + (DT_WSTR,2)DAY(GETDATE()),2)"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="TodayName">
+      <DTS:VariableValue
+        DTS:DataType="8">data20261230</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{26C9097C-CB6B-474E-A9C2-A3403E2CDE99}"
+      DTS:EvaluateAsExpression="True"
+      DTS:Expression="@[User::SharingFolder] + &quot;\\&quot; + @[User::TodayName] + &quot;.zip&quot;"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="TodayZipPath">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Staging\SharingFolder\data20261230.zip</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{BBA218E4-F4D1-495B-A561-CD30DBC3719F}"
+      DTS:IncludeInDebugDump="6789"
+      DTS:Namespace="User"
+      DTS:ObjectName="ZipCount">
+      <DTS:VariableValue
+        DTS:DataType="3">0</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\Daily load"
+      DTS:CreationName="STOCK:SEQUENCE"
+      DTS:Description="Everything that must succeed before the ZIP file is archived"
+      DTS:DTSID="{CC3E723E-DD40-491A-B3D1-5EE8CC774943}"
+      DTS:ExecutableType="STOCK:SEQUENCE"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Daily load">
+      <DTS:Variables />
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package\Daily load\Archive ZIP file"
+          DTS:CreationName="Microsoft.FileSystemTask"
+          DTS:DelayValidation="True"
+          DTS:Description="Runs only after all tables were loaded"
+          DTS:DTSID="{76578429-7EB0-4818-8635-D50AFD8CC604}"
+          DTS:ExecutableType="Microsoft.FileSystemTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Archive ZIP file"
+          DTS:TaskContact="File System Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+          DTS:ThreadHint="0">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <FileSystemData
+              TaskOperationType="MoveFile"
+              TaskOverwriteDestFile="True"
+              TaskSourcePath="User::TodayZipPath"
+              TaskIsSourceVariable="True"
+              TaskDestinationPath="User::ArchivedFolder"
+              TaskIsDestinationVariable="True" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Daily load\Create folders"
+          DTS:CreationName="Microsoft.ExecutePackageTask"
+          DTS:Description="Creates missing folders"
+          DTS:DTSID="{1130232A-B318-4F92-9D54-980F16ABA009}"
+          DTS:ExecutableType="Microsoft.ExecutePackageTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Create folders"
+          DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <ExecutePackageTask>
+              <UseProjectReference>True</UseProjectReference>
+              <PackageName>01_CreateFolders.dtsx</PackageName>
+            </ExecutePackageTask>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Daily load\Delete extracted folder"
+          DTS:CreationName="Microsoft.FileSystemTask"
+          DTS:DelayValidation="True"
+          DTS:Description="The folder is empty after its files were moved"
+          DTS:DTSID="{232F9A26-F48B-4CBA-B187-85FAA010E6A1}"
+          DTS:ExecutableType="Microsoft.FileSystemTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Delete extracted folder"
+          DTS:TaskContact="File System Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+          DTS:ThreadHint="0">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <FileSystemData
+              TaskOperationType="DeleteDirectory"
+              TaskSourcePath="User::ExtractedFolder"
+              TaskIsSourceVariable="True" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Daily load\Fail - no files"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:Description="Raises a clear error when the sharing folder is empty"
+          DTS:DTSID="{38523E6A-18F8-4EBB-9386-143BC4811003}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Fail - no files"
+          DTS:ThreadHint="0">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"RAISERROR(N'No ZIP file was found in " + REPLACE(@[User::SharingFolder],"'","''") + "', 16, 1)"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{3948533E-E7C9-493A-A70B-4C43D91EAED0}"
+              SQLTask:SqlStatementSource="RAISERROR(N'No ZIP file was found in C:\Staging\SharingFolder', 16, 1)" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Daily load\Fail - wrong date"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:Description="Raises a clear error when no file name contains the date of today"
+          DTS:DTSID="{3FADF982-FDA9-4311-A67A-D6B1B84567BC}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Fail - wrong date"
+          DTS:ThreadHint="1">
+          <DTS:Variables />
+          <DTS:PropertyExpression
+            DTS:Name="SqlStatementSource">"RAISERROR(N'File names do not contain the date of today. Expected " + @[User::TodayName] + ".zip', 16, 1)"</DTS:PropertyExpression>
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{3948533E-E7C9-493A-A70B-4C43D91EAED0}"
+              SQLTask:SqlStatementSource="RAISERROR(N'File names do not contain the date of today. Expected data20261230.zip', 16, 1)" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Daily load\Load tables"
+          DTS:CreationName="Microsoft.ExecutePackageTask"
+          DTS:Description="Loads the files into SQL Server"
+          DTS:DTSID="{084B9CB5-C76D-4357-B3D6-FA02E3197BC6}"
+          DTS:ExecutableType="Microsoft.ExecutePackageTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Load tables"
+          DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <ExecutePackageTask>
+              <UseProjectReference>True</UseProjectReference>
+              <PackageName>03_LoadTables.dtsx</PackageName>
+            </ExecutePackageTask>
+          </DTS:ObjectData>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Daily load\Look for ZIP files"
+          DTS:CreationName="STOCK:FOREACHLOOP"
+          DTS:Description="Counts ZIP files and checks whether the file of today is there"
+          DTS:DTSID="{66EDC19D-975F-41C2-BF19-D8E8024DD7E4}"
+          DTS:ExecutableType="STOCK:FOREACHLOOP"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Look for ZIP files">
+          <DTS:ForEachEnumerator
+            DTS:CreationName="Microsoft.ForEachFileEnumerator"
+            DTS:DTSID="{BF03968E-903F-485B-A5A5-FBFD706616D7}"
+            DTS:ObjectName="{BF03968E-903F-485B-A5A5-FBFD706616D7}">
+            <DTS:PropertyExpression
+              DTS:Name="Directory">@[User::SharingFolder]</DTS:PropertyExpression>
+            <DTS:ObjectData>
+              <ForEachFileEnumeratorProperties>
+                <FEFEProperty
+                  Folder="C:\Staging\SharingFolder" />
+                <FEFEProperty
+                  FileSpec="*.zip" />
+                <FEFEProperty
+                  FileNameRetrievalType="1" />
+                <FEFEProperty
+                  Recurse="0" />
+              </ForEachFileEnumeratorProperties>
+            </DTS:ObjectData>
+          </DTS:ForEachEnumerator>
+          <DTS:Variables />
+          <DTS:Executables>
+            <DTS:Executable
+              DTS:refId="Package\Daily load\Look for ZIP files\Check file date"
+              DTS:CreationName="Microsoft.ExpressionTask"
+              DTS:DTSID="{E1184DAE-A307-4727-807B-B2CD092BFA1E}"
+              DTS:ExecutableType="Microsoft.ExpressionTask"
+              DTS:LocaleID="-1"
+              DTS:ObjectName="Check file date"
+              DTS:TaskContact="Expression Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+              DTS:ThreadHint="0">
+              <DTS:Variables />
+              <DTS:ObjectData>
+                <ExpressionTask
+                  Expression="@[User::TodayFound] = @[User::TodayFound] || UPPER(@[User::CurrentZip]) == UPPER(@[User::TodayName] + &quot;.zip&quot;)" />
+              </DTS:ObjectData>
+            </DTS:Executable>
+            <DTS:Executable
+              DTS:refId="Package\Daily load\Look for ZIP files\Count file"
+              DTS:CreationName="Microsoft.ExpressionTask"
+              DTS:DTSID="{C8033D44-D07E-4EF8-9EB9-061465E22EDE}"
+              DTS:ExecutableType="Microsoft.ExpressionTask"
+              DTS:LocaleID="-1"
+              DTS:ObjectName="Count file"
+              DTS:TaskContact="Expression Task;Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+              DTS:ThreadHint="0">
+              <DTS:Variables />
+              <DTS:ObjectData>
+                <ExpressionTask
+                  Expression="@[User::ZipCount] = @[User::ZipCount] + 1" />
+              </DTS:ObjectData>
+            </DTS:Executable>
+          </DTS:Executables>
+          <DTS:PrecedenceConstraints>
+            <DTS:PrecedenceConstraint
+              DTS:refId="Package\Daily load\Look for ZIP files.PrecedenceConstraints[{AA65424E-8081-4CC3-9ED8-EBD6E179EA89\}]"
+              DTS:CreationName=""
+              DTS:DTSID="{AA65424E-8081-4CC3-9ED8-EBD6E179EA89}"
+              DTS:From="Package\Daily load\Look for ZIP files\Count file"
+              DTS:LogicalAnd="True"
+              DTS:ObjectName="{AA65424E-8081-4CC3-9ED8-EBD6E179EA89}"
+              DTS:To="Package\Daily load\Look for ZIP files\Check file date" />
+          </DTS:PrecedenceConstraints>
+          <DTS:ForEachVariableMappings>
+            <DTS:ForEachVariableMapping
+              DTS:CreationName=""
+              DTS:DTSID="{B860E261-2BAF-4624-9D91-A14AA60E0003}"
+              DTS:ObjectName="{B860E261-2BAF-4624-9D91-A14AA60E0003}"
+              DTS:ValueIndex="0"
+              DTS:VariableName="User::CurrentZip" />
+          </DTS:ForEachVariableMappings>
+        </DTS:Executable>
+        <DTS:Executable
+          DTS:refId="Package\Daily load\Unzip and move"
+          DTS:CreationName="Microsoft.ExecutePackageTask"
+          DTS:Description="Extracts the files to the process folder"
+          DTS:DTSID="{17912B9C-ACA8-40A1-8D0C-7C5208CB0BB3}"
+          DTS:ExecutableType="Microsoft.ExecutePackageTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Unzip and move"
+          DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <ExecutePackageTask>
+              <UseProjectReference>True</UseProjectReference>
+              <PackageName>02_UnzipAndMove.dtsx</PackageName>
+            </ExecutePackageTask>
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+      <DTS:PrecedenceConstraints>
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Daily load.PrecedenceConstraints[{09F38BB7-1ADE-4D53-B021-AFFAAE2AB54C\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{09F38BB7-1ADE-4D53-B021-AFFAAE2AB54C}"
+          DTS:From="Package\Daily load\Archive ZIP file"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{09F38BB7-1ADE-4D53-B021-AFFAAE2AB54C}"
+          DTS:To="Package\Daily load\Delete extracted folder" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Daily load.PrecedenceConstraints[{947D3A83-15A8-4276-9ED2-5C46E8684443\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{947D3A83-15A8-4276-9ED2-5C46E8684443}"
+          DTS:From="Package\Daily load\Load tables"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{947D3A83-15A8-4276-9ED2-5C46E8684443}"
+          DTS:To="Package\Daily load\Archive ZIP file" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Daily load.PrecedenceConstraints[{A02C6324-1943-4B4D-B5E2-B09587A02876\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{A02C6324-1943-4B4D-B5E2-B09587A02876}"
+          DTS:From="Package\Daily load\Unzip and move"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{A02C6324-1943-4B4D-B5E2-B09587A02876}"
+          DTS:To="Package\Daily load\Load tables" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Daily load.PrecedenceConstraints[{A30576B2-8B27-43DC-8A18-2F06B6B30C6B\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{A30576B2-8B27-43DC-8A18-2F06B6B30C6B}"
+          DTS:EvalOp="3"
+          DTS:Expression="@[User::ZipCount] == 0"
+          DTS:From="Package\Daily load\Look for ZIP files"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{A30576B2-8B27-43DC-8A18-2F06B6B30C6B}"
+          DTS:To="Package\Daily load\Fail - no files" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Daily load.PrecedenceConstraints[{A6E89820-E5E8-4DF1-88B1-1D2E97642724\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{A6E89820-E5E8-4DF1-88B1-1D2E97642724}"
+          DTS:EvalOp="3"
+          DTS:Expression="@[User::ZipCount] &gt; 0 &amp;&amp; !@[User::TodayFound]"
+          DTS:From="Package\Daily load\Look for ZIP files"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{A6E89820-E5E8-4DF1-88B1-1D2E97642724}"
+          DTS:To="Package\Daily load\Fail - wrong date" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Daily load.PrecedenceConstraints[{B8C811EE-6AD8-491C-932A-65C124518C56\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{B8C811EE-6AD8-491C-932A-65C124518C56}"
+          DTS:EvalOp="3"
+          DTS:Expression="@[User::TodayFound]"
+          DTS:From="Package\Daily load\Look for ZIP files"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{B8C811EE-6AD8-491C-932A-65C124518C56}"
+          DTS:To="Package\Daily load\Unzip and move" />
+        <DTS:PrecedenceConstraint
+          DTS:refId="Package\Daily load.PrecedenceConstraints[{D9D307D3-057B-4A79-8B78-1765B893E168\}]"
+          DTS:CreationName=""
+          DTS:DTSID="{D9D307D3-057B-4A79-8B78-1765B893E168}"
+          DTS:From="Package\Daily load\Create folders"
+          DTS:LogicalAnd="True"
+          DTS:ObjectName="{D9D307D3-057B-4A79-8B78-1765B893E168}"
+          DTS:To="Package\Daily load\Look for ZIP files" />
+      </DTS:PrecedenceConstraints>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\Export error log"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Runs after success and after failure"
+      DTS:DTSID="{7F8BE522-CE41-4C9A-B493-60B496C690B2}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="Export error log"
+      DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>04_ExportErrors.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[{A87697CE-7D4F-4623-9BC7-5E373C0973ED\}]"
+      DTS:CreationName=""
+      DTS:DTSID="{A87697CE-7D4F-4623-9BC7-5E373C0973ED}"
+      DTS:From="Package\Daily load"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="{A87697CE-7D4F-4623-9BC7-5E373C0973ED}"
+      DTS:To="Package\Export error log"
+      DTS:Value="2" />
+  </DTS:PrecedenceConstraints>
+  <DTS:EventHandlers>
+    <DTS:EventHandler
+      DTS:refId="Package.EventHandlers[OnError]"
+      DTS:CreationName="OnError"
+      DTS:DTSID="{64B9F9A3-FC42-48D9-A5BA-F3CE7F27A5B1}"
+      DTS:EventID="0"
+      DTS:EventName="OnError"
+      DTS:LocaleID="-1">
+      <DTS:Variables>
+        <DTS:Variable
+          DTS:CreationName=""
+          DTS:Description="The propagate property of the event"
+          DTS:DTSID="{DA47EAB3-C06F-43CD-9F16-4856C0EA9BE6}"
+          DTS:IncludeInDebugDump="6789"
+          DTS:Namespace="System"
+          DTS:ObjectName="Propagate">
+          <DTS:VariableValue
+            DTS:DataType="11">-1</DTS:VariableValue>
+        </DTS:Variable>
+      </DTS:Variables>
+      <DTS:Executables>
+        <DTS:Executable
+          DTS:refId="Package.EventHandlers[OnError]\Log error"
+          DTS:CreationName="Microsoft.ExecuteSQLTask"
+          DTS:Description="Logs errors of MainPackage itself. Errors already logged by a child package are skipped"
+          DTS:DTSID="{50DD5350-F3CB-4545-B9B4-9D73919464BA}"
+          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+          DTS:LocaleID="-1"
+          DTS:ObjectName="Log error">
+          <DTS:Variables />
+          <DTS:ObjectData>
+            <SQLTask:SqlTaskData
+              SQLTask:Connection="{3948533E-E7C9-493A-A70B-4C43D91EAED0}"
+              SQLTask:SqlStatementSource="DECLARE @p NVARCHAR(255) = ?, @t NVARCHAR(255) = ?, @m NVARCHAR(4000) = ?; SET @m = REPLACE(REPLACE(@m, CHAR(13), ''), CHAR(10), ' '); INSERT INTO dbo.Log (PackageName, TaskName, Message, ErrorTime) SELECT @p, @t, @m, GETDATE() WHERE NOT EXISTS (SELECT 1 FROM dbo.Log WHERE TaskName = @t AND Message = @m AND ErrorTime &gt; DATEADD(SECOND, -10, GETDATE()))" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="0"
+                SQLTask:DtsVariableName="System::PackageName"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="1"
+                SQLTask:DtsVariableName="System::SourceName"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+              <SQLTask:ParameterBinding
+                SQLTask:ParameterName="2"
+                SQLTask:DtsVariableName="System::ErrorDescription"
+                SQLTask:ParameterDirection="Input"
+                SQLTask:DataType="130"
+                SQLTask:ParameterSize="-1" />
+            </SQLTask:SqlTaskData>
+          </DTS:ObjectData>
+        </DTS:Executable>
+      </DTS:Executables>
+    </DTS:EventHandler>
+  </DTS:EventHandlers>
+</DTS:Executable>
